@@ -225,3 +225,29 @@ Dự án Quản lý sinh viên "student-management-mvc" chỉ là một dự án
 **Tuyên bố bản quyền và quyền sử dụng:**   
 - *Mã nguồn do tác giả  ThS. Phạm Thị Trúc Mai biên soạn dùng cho giáo trình Phát triển ứng dụng web mã nguồn mở, bản quyền thuộc về tác giả/nhóm tác giả của cuốn giáo trình này.*  
 - *Sinh viên có quyền Fork Repo về sử dụng và chỉnh sửa thêm. Mọi thay đổi do quá trình chỉnh sửa bổ sung mã nguồn sau này của sinh viên không thuộc trách nhiệm của tác giả gốc.*
+
+---
+
+## Chức năng bổ sung của sinh viên (Lê Nguyễn Minh Tân - DA23TTA)
+
+### Quản lý Lớp (thêm / xóa / sửa) theo MVC thuần
+
+- **Xem danh sách lớp** (`?action=classes`): ai đã đăng nhập cũng xem được. Bảng gồm Mã lớp, Tên lớp, Ngành, Số SV (đếm bằng truy vấn con `COUNT`). Nút **Xem SV** chuyển sang danh sách sinh viên của lớp đó.
+- **Thêm lớp** (`?action=class-create`, chỉ admin): không được để trống; mã lớp tự viết hoa, chỉ gồm `A-Z` và `0-9`, tối đa 15 ký tự; không trùng mã; ngành phải có trong bảng `majors`. Khi lỗi, form giữ lại dữ liệu đã nhập.
+- **Sửa lớp** (`?action=class-edit&id=MA_LOP`, chỉ admin): mã lớp chỉ xem, không cho sửa; chỉ sửa tên lớp và ngành.
+- **Xóa lớp** (`?action=class-delete&id=MA_LOP`, chỉ admin): **không cho xóa lớp còn sinh viên** (vì khóa ngoại `ON DELETE CASCADE` sẽ xóa luôn sinh viên); báo rõ số sinh viên còn trong lớp. Chỉ xóa được lớp rỗng.
+- Thông báo thành công / lỗi truyền qua `$_SESSION['flash_success']` và `$_SESSION['flash_error']`, trang danh sách đọc rồi xóa.
+- Tài khoản `user` gõ thẳng URL thêm / sửa / xóa sẽ bị chặn ở Controller với thông báo "Truy cập bị từ chối".
+- Menu bên trái có thêm mục **Quản lý Lớp**, mục đang xem được tô sáng theo `?action=`.
+
+### Các file liên quan
+
+| File | Thay đổi |
+|---|---|
+| `routes/Router.php` | Sửa: thêm 4 route `classes`, `class-create`, `class-edit`, `class-delete` |
+| `app/models/ClassModel.php` | Sửa: giữ nguyên `all()`, `findById()`; thêm `allWithCount()`, `countStudents()`, `create()`, `update()`, `delete()` (PDO `prepare` + `bindValue`) |
+| `app/controllers/ClassController.php` | Mới: `index()`, `create()`, `edit($id)`, `delete($id)`, kiểm tra đăng nhập và quyền admin |
+| `app/views/classes/index.php` | Mới: danh sách lớp kèm số sinh viên |
+| `app/views/classes/create.php` | Mới: form thêm lớp |
+| `app/views/classes/edit.php` | Mới: form sửa lớp |
+| `app/views/layouts/sidebar.php` | Sửa: thêm mục "Quản lý Lớp" và tô sáng mục đang xem |
